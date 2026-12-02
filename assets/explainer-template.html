@@ -194,6 +194,7 @@ Review tab markup contract:
             backdrop-filter: blur(calc(var(--p) * 14px)) saturate(1.4);
     border-bottom: .5px solid color-mix(in srgb, var(--border) calc(var(--p) * 100%), transparent);
   }
+  html.theme-ready .hero::before { transition: none; }
   .hero-in {
     position: relative;
     display: grid;
@@ -1416,10 +1417,16 @@ Review tab markup contract:
     syncMobileDock();
   }
   var tabTransition = null;
-  // Animate desktop tab changes after applying the new layout once.
+  // Animate desktop tab changes if both headers are fully expanded or fully collapsed.
   function switchTab(t) {
     if (tabTransition) tabTransition.skipTransition();
-    if (!document.startViewTransition || mobileUI() || reduceMotion.matches) { setTab(t); return; }
+    var currentScroll = window.scrollY, targetScroll = tabScrollY[t] || 0;
+    var sameHeaderState = (currentScroll <= 0 && targetScroll <= 0)
+      || (currentScroll >= SHRINK && targetScroll >= SHRINK);
+    if (!document.startViewTransition || mobileUI() || reduceMotion.matches || !sameHeaderState) {
+      setTab(t);
+      return;
+    }
     tabTransition = document.startViewTransition(function () { setTab(t); measureHero(); });
     tabTransition.ready.catch(function () {});
     tabTransition.finished.catch(function () {});
