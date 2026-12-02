@@ -1651,9 +1651,6 @@ Review tab markup contract:
       picked = null;
     }
   }
-  var savedExpand = null;
-  try { savedExpand = localStorage.getItem('explain-expand'); } catch (e) {}
-  applyExpandMode(savedExpand === 'click' ? 'click' : 'scroll');
   $$('.rv-elide button').forEach(function (b) {
     b.addEventListener('click', function () {
       var bar = b.closest('.rv-elide');
@@ -1900,7 +1897,9 @@ Review tab markup contract:
     + '</div><div class="rv-body"></div></article>';
   document.body.appendChild(solo);
   var soloCard = $('.rv-card', solo);
-  applyExpandMode(expandMode());
+  var savedExpand = null;
+  try { savedExpand = localStorage.getItem('explain-expand'); } catch (e) {}
+  applyExpandMode(savedExpand === 'click' ? 'click' : 'scroll');
   var pinBtn = $('#pinToggle');
   if (pinBtn) pinBtn.addEventListener('click', function (e) {
     e.stopPropagation();
