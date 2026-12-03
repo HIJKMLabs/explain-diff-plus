@@ -966,7 +966,7 @@ Review tab markup contract:
   .rv-inline .rv-ll, .rv-inline-file .rv-ll { background: var(--accent); color: var(--on-accent); }
   html tr.rv-inline .rv-card.is-selected, html .rv-inline-file .rv-card.is-selected { box-shadow: 0 0 0 2px #4d8dff, var(--shadow-elevated), var(--shadow-md); }
   tr.rv-inline .rv-card::after, .rv-inline-file .rv-card::after { display: none; }
-  .rv-inline-file { padding: 10px 14px; background: var(--bg-subtle); border-bottom: .5px solid var(--border); }
+  .rv-inline-file { position: sticky; left: 0; padding: 10px 14px; background: var(--bg-subtle); border-bottom: .5px solid var(--border); }
 
   html:has(#mobileFilesDialog[open]), body:has(#mobileFilesDialog[open]) { overflow: hidden; overscroll-behavior: none; }
   .mobile-dock { display: none; }
@@ -1810,12 +1810,12 @@ Review tab markup contract:
       });
     });
   }
-  // Return the current view's comment anchors in visible screen order.
-  function rowsOf(id) {
+  // Return the requested view's comment anchors in visible screen order.
+  function rowsOf(id, view = body.dataset.diffView) {
     if (!rowIndex) indexCommentRows();
     return (rowIndex.get(id) || []).filter(function (row) {
       var native = !!row.closest('.rv-native');
-      return row.matches('summary') || (body.dataset.diffView === 'split' ? native : !native);
+      return row.matches('summary') || (view === 'split' ? native : !native);
     }).sort(function (a, b) {
       var av = !!a.getClientRects().length, bv = !!b.getClientRects().length;
       return av !== bv ? (av ? -1 : 1) : a.getBoundingClientRect().top - b.getBoundingClientRect().top;
@@ -2001,10 +2001,11 @@ Review tab markup contract:
     pinTail(it);
   }
 
+  // Place inline cards in the unified table before a resize switches the visible view.
   function toInline() {
     wraps.forEach(function (w) {
       if (w._inline) return;
-      var card = w.firstElementChild, rows = rowsOf(w.dataset.for);
+      var card = w.firstElementChild, rows = rowsOf(w.dataset.for, 'unified');
       if (!rows.length) return;
       var last = rows[rows.length - 1], holder;
       if (last.matches('summary')) {
@@ -2387,7 +2388,7 @@ Review tab markup contract:
   mqLandscape.addEventListener('change', syncLandscape);
 
   var splitButton = $('#toggleSplit'), splitWanted = true, splitPrepared = false, splitLastWidth = 0;
-  // Build two native scrollable tables with matching rows for each file.
+  // Build two native scrollable tables with matching code rows for each file.
   function prepareSplitRows() {
     $$('.rv-file-body > .rv-tbl').forEach(function (source) {
       source.classList.add('rv-original');
@@ -2425,7 +2426,7 @@ Review tab markup contract:
         });
         pairs.push(pair);
       }
-      var rows = $$('tbody > tr', source), i = 0;
+      var rows = $$(':scope > tbody > tr:not(.rv-inline)', source), i = 0;
       while (i < rows.length) {
         if (rows[i].classList.contains('del') || rows[i].classList.contains('add')) {
           var removed = [], added = [];
